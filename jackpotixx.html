@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackpotix — Казино</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #D4A843;
+    --gold-light: #F0C85A;
+    --gold-dark: #9A7A2A;
+    --deep: #0A0A0F;
+    --surface: #111118;
+    --surface2: #1A1A24;
+    --surface3: #22222E;
+    --text: #F5F0E8;
+    --muted: #8A8590;
+    --accent: #C84B3A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(212,168,67,0.12);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo span {
+    -webkit-text-fill-color: var(--accent);
+    background: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--deep) !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 4px;
+    font-weight: 500 !important;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 900px;
+    background: radial-gradient(ellipse, rgba(212,168,67,0.08) 0%, transparent 65%);
+  }
+
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 200px;
+    background: linear-gradient(to top, var(--deep), transparent);
+  }
+
+  /* FLOATING SUITS */
+  .suits {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .suit {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.04;
+    animation: float linear infinite;
+  }
+
+  .suit:nth-child(1) { top: 10%; left: 5%; animation-duration: 18s; font-size: 3.5rem; }
+  .suit:nth-child(2) { top: 20%; right: 8%; animation-duration: 22s; animation-delay: -5s; }
+  .suit:nth-child(3) { top: 55%; left: 2%; animation-duration: 25s; animation-delay: -10s; font-size: 2.5rem; }
+  .suit:nth-child(4) { top: 70%; right: 5%; animation-duration: 20s; animation-delay: -3s; font-size: 4rem; }
+  .suit:nth-child(5) { top: 35%; left: 15%; animation-duration: 30s; animation-delay: -8s; font-size: 1.5rem; }
+  .suit:nth-child(6) { top: 45%; right: 15%; animation-duration: 16s; animation-delay: -12s; font-size: 3rem; }
+  .suit:nth-child(7) { top: 80%; left: 25%; animation-duration: 24s; animation-delay: -6s; }
+  .suit:nth-child(8) { top: 15%; left: 40%; animation-duration: 28s; animation-delay: -2s; font-size: 1.8rem; }
+
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.04; }
+    50% { transform: translateY(-30px) rotate(10deg); opacity: 0.07; }
+    100% { transform: translateY(0) rotate(0deg); opacity: 0.04; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border: 1px solid rgba(212,168,67,0.4);
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(160deg, #fff 0%, var(--gold-light) 40%, var(--gold) 70%, var(--gold-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    color: #0A0A0F;
+    padding: 0.9rem 2.2rem;
+    font-size: 1rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+    box-shadow: 0 4px 20px rgba(212,168,67,0.25);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212,168,67,0.4);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    padding: 0.9rem 2.2rem;
+    font-size: 1rem;
+    font-weight: 400;
+    border: 1px solid rgba(245,240,232,0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* STATS BAR */
+  .stats {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+    border-top: 1px solid rgba(212,168,67,0.1);
+    border-bottom: 1px solid rgba(212,168,67,0.1);
+    padding: 2rem 3rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* SECTION COMMON */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 3rem;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 480px;
+  }
+
+  /* GAMES */
+  .games-section {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .games-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .game-card {
+    background: var(--surface);
+    border: 1px solid rgba(212,168,67,0.08);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212,168,67,0.3);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+
+  .game-card.featured {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .game-visual {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card.featured .game-visual { height: 300px; font-size: 7rem; }
+
+  .game-visual-bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gv-slots { background: linear-gradient(135deg, #1a0a2e 0%, #2d0a4a 50%, #1a0833 100%); }
+  .gv-roulette { background: linear-gradient(135deg, #0a1a10 0%, #0d2a15 50%, #061510 100%); }
+  .gv-poker { background: linear-gradient(135deg, #1a0a0a 0%, #2a0d0d 50%, #150606 100%); }
+  .gv-blackjack { background: linear-gradient(135deg, #0a0a1a 0%, #0d0d2a 50%, #060615 100%); }
+  .gv-baccarat { background: linear-gradient(135deg, #1a1000 0%, #2a1a00 50%, #150d00 100%); }
+  .gv-live { background: linear-gradient(135deg, #001a15 0%, #002a20 50%, #001510 100%); }
+
+  .game-emoji { position: relative; z-index: 1; }
+
+  .game-badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    z-index: 2;
+  }
+
+  .badge-hot { background: rgba(200,75,58,0.9); color: #fff; }
+  .badge-new { background: rgba(212,168,67,0.9); color: #0A0A0F; }
+  .badge-live { background: rgba(30,150,90,0.9); color: #fff; }
+
+  .game-info {
+    padding: 1.2rem 1.4rem;
+  }
+
+  .game-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .game-card.featured .game-title { font-size: 1.5rem; }
+
+  .game-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .game-rtp {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .rtp-label { font-size: 0.75rem; color: var(--muted); }
+  .rtp-value { font-size: 0.85rem; color: var(--gold); font-weight: 500; }
+
+  /* BONUS */
+  .bonus-section {
+    background: var(--surface);
+    border-top: 1px solid rgba(212,168,67,0.08);
+    border-bottom: 1px solid rgba(212,168,67,0.08);
+  }
+
+  .bonus-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .bonus-visual {
+    position: relative;
+  }
+
+  .bonus-card-main {
+    background: linear-gradient(135deg, #1c1200, #2e1e00, #1a0e00);
+    border: 1px solid rgba(212,168,67,0.3);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bonus-card-main::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(212,168,67,0.15) 0%, transparent 70%);
+  }
+
+  .bonus-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .bonus-amount-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .bonus-divider {
+    width: 60px;
+    height: 1px;
+    background: rgba(212,168,67,0.3);
+    margin: 1.2rem auto;
+  }
+
+  .bonus-spins {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold);
+    position: relative;
+    z-index: 1;
+  }
+
+  .bonus-spins-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  .bonus-features {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .bonus-feature {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(212,168,67,0.08);
+    border: 1px solid rgba(212,168,67,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .feature-text strong {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.1rem;
+  }
+
+  .feature-text span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* PAYMENT */
+  .payment-section { max-width: 1200px; margin: 0 auto; }
+  .payment-methods {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+  }
+
+  .payment-pill {
+    background: var(--surface2);
+    border: 1px solid rgba(212,168,67,0.08);
+    border-radius: 6px;
+    padding: 0.7rem 1.3rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: border-color 0.2s, color 0.2s;
+    cursor: default;
+  }
+
+  .payment-pill:hover { border-color: rgba(212,168,67,0.25); color: var(--text); }
+  .payment-pill .p-icon { font-size: 1.2rem; }
+
+  /* VIP */
+  .vip-section { background: var(--surface); }
+  .vip-inner { max-width: 1200px; margin: 0 auto; }
+
+  .vip-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .vip-tier {
+    background: var(--surface2);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .vip-tier:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212,168,67,0.2);
+  }
+
+  .vip-tier.highlight {
+    background: linear-gradient(160deg, #1c1200, #2e1e00);
+    border-color: rgba(212,168,67,0.25);
+  }
+
+  .vip-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .vip-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .vip-tier.highlight .vip-name { color: var(--gold); }
+
+  .vip-perk {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .vip-cashback {
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+    border-top: 1px solid rgba(212,168,67,0.08);
+    padding: 3rem;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand .logo { font-size: 1.4rem; display: block; margin-bottom: 1rem; }
+  .footer-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+  .footer-col h4 {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.6rem; }
+  .footer-col a {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--text); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-legal { font-size: 0.8rem; color: var(--muted); line-height: 1.6; max-width: 600px; }
+  .footer-18 {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .games-grid { grid-template-columns: 1fr 1fr; }
+    .game-card.featured { grid-column: span 2; grid-row: span 1; }
+    .bonus-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .vip-grid { grid-template-columns: repeat(3, 1fr); }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    section { padding: 3.5rem 1.5rem; }
+  }
+
+  @media (max-width: 600px) {
+    .games-grid { grid-template-columns: 1fr; }
+    .game-card.featured { grid-column: span 1; }
+    .vip-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .stats { padding: 1.5rem; }
+    footer { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">Jackpot<span>ix</span></span>
+  <ul class="nav-links">
+    <li><a href="#games">Игры</a></li>
+    <li><a href="#bonuses">Бонусы</a></li>
+    <li><a href="#vip">VIP</a></li>
+    <li><a href="#" class="nav-cta">Войти</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="suits">
+    <div class="suit">♠</div>
+    <div class="suit">♥</div>
+    <div class="suit">♦</div>
+    <div class="suit">♣</div>
+    <div class="suit">♠</div>
+    <div class="suit">♥</div>
+    <div class="suit">♦</div>
+    <div class="suit">♣</div>
+  </div>
+  <div class="hero-content reveal">
+    <div class="hero-badge">🏆 &nbsp; Лицензированное казино &nbsp; · &nbsp; 24/7 Поддержка</div>
+    <h1>Jackpotix</h1>
+    <p>Премиальный игровой опыт с тысячами слотов, живыми дилерами и моментальными выплатами. Почувствуй азарт настоящего казино.</p>
+    <div class="hero-buttons">
+      <a href="#" class="btn-primary">Начать игру</a>
+      <a href="#games" class="btn-ghost">Смотреть игры</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item reveal">
+    <div class="stat-num">3,800+</div>
+    <div class="stat-label">Игр</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:0.1s">
+    <div class="stat-num">€500K</div>
+    <div class="stat-label">Джекпот</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:0.2s">
+    <div class="stat-num">98.2%</div>
+    <div class="stat-label">Выплаты RTP</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:0.3s">
+    <div class="stat-num">150K+</div>
+    <div class="stat-label">Игроков</div>
+  </div>
+</div>
+
+<!-- GAMES -->
+<section id="games">
+  <div class="games-section">
+    <div class="games-header">
+      <div>
+        <div class="section-label">Игры</div>
+        <h2 class="section-title">Выбери своё развлечение</h2>
+      </div>
+      <div class="section-sub">От классических слотов до прямых трансляций с живыми дилерами</div>
+    </div>
+    <div class="games-grid reveal">
+
+      <div class="game-card featured">
+        <div class="game-visual">
+          <div class="game-visual-bg gv-slots"></div>
+          <div class="game-emoji">🎰</div>
+          <span class="game-badge badge-hot">Горячее</span>
+        </div>
+        <div class="game-info">
+          <div class="game-title">Слоты & Джекпоты</div>
+          <div class="game-desc">Более 2500 слотов от лучших провайдеров — NetEnt, Pragmatic Play, Microgaming. Прогрессивные джекпоты до миллиона евро.</div>
+          <div class="game-rtp">
+            <span class="rtp-label">RTP</span>
+            <span class="rtp-value">96–98%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-visual">
+          <div class="game-visual-bg gv-roulette"></div>
+          <div class="game-emoji">🎡</div>
+        </div>
+        <div class="game-info">
+          <div class="game-title">Рулетка</div>
+          <div class="game-desc">Европейская, американская и французская версии.</div>
+          <div class="game-rtp"><span class="rtp-label">RTP</span><span class="rtp-value">97.3%</span></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-visual">
+          <div class="game-visual-bg gv-live"></div>
+          <div class="game-emoji">📺</div>
+          <span class="game-badge badge-live">Live</span>
+        </div>
+        <div class="game-info">
+          <div class="game-title">Живые дилеры</div>
+          <div class="game-desc">Реальные крупье в прямом эфире 24/7.</div>
+          <div class="game-rtp"><span class="rtp-label">Столов</span><span class="rtp-value">120+</span></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-visual">
+          <div class="game-visual-bg gv-poker"></div>
+          <div class="game-emoji">🃏</div>
+          <span class="game-badge badge-new">Новое</span>
+        </div>
+        <div class="game-info">
+          <div class="game-title">Покер</div>
+          <div class="game-desc">Техасский холдем, Омаха и Caribbean Stud.</div>
+          <div class="game-rtp"><span class="rtp-label">RTP</span><span class="rtp-value">99.5%</span></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-visual">
+          <div class="game-visual-bg gv-blackjack"></div>
+          <div class="game-emoji">🖤</div>
+        </div>
+        <div class="game-info">
+          <div class="game-title">Блэкджек</div>
+          <div class="game-desc">10 вариантов, включая мультирук.</div>
+          <div class="game-rtp"><span class="rtp-label">RTP</span><span class="rtp-value">99.5%</span></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-visual">
+          <div class="game-visual-bg gv-baccarat"></div>
+          <div class="game-emoji">💎</div>
+        </div>
+        <div class="game-info">
+          <div class="game-title">Баккара</div>
+          <div class="game-desc">Классика высоких ставок для VIP-игроков.</div>
+          <div class="game-rtp"><span class="rtp-label">RTP</span><span class="rtp-value">98.9%</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- BONUS -->
+<section id="bonuses" class="bonus-section">
+  <div class="bonus-inner">
+    <div class="reveal">
+      <div class="section-label">Приветственный пакет</div>
+      <h2 class="section-title">Щедрые бонусы для новых игроков</h2>
+      <p class="section-sub">Получи максимум от первого депозита и наслаждайся бесплатными вращениями на лучших слотах.</p>
+      <div class="bonus-features">
+        <div class="bonus-feature">
+          <div class="feature-icon">🎁</div>
+          <div class="feature-text">
+            <strong>100% на первый депозит</strong>
+            <span>До €500 бонусных средств</span>
+          </div>
+        </div>
+        <div class="bonus-feature">
+          <div class="feature-icon">🔄</div>
+          <div class="feature-text">
+            <strong>Еженедельный кэшбэк</strong>
+            <span>До 15% возврат проигранных средств</span>
+          </div>
+        </div>
+        <div class="bonus-feature">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-text">
+            <strong>Бонус за депозит</strong>
+            <span>Моментальное зачисление без ожидания</span>
+          </div>
+        </div>
+      </div>
+      <a href="#" class="btn-primary" style="margin-top: 2rem; display: inline-block;">Получить бонус</a>
+    </div>
+    <div class="bonus-visual reveal" style="transition-delay:0.2s">
+      <div class="bonus-card-main">
+        <div class="bonus-amount">€500</div>
+        <div class="bonus-amount-label">Бонус на депозит</div>
+        <div class="bonus-divider"></div>
+        <div class="bonus-spins">200</div>
+        <div class="bonus-spins-label">Бесплатных вращений</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENTS -->
+<section>
+  <div class="payment-section">
+    <div class="section-label reveal">Платежи</div>
+    <h2 class="section-title reveal">Быстрые и безопасные транзакции</h2>
+    <div class="payment-methods reveal">
+      <div class="payment-pill"><span class="p-icon">💳</span> Visa</div>
+      <div class="payment-pill"><span class="p-icon">💳</span> Mastercard</div>
+      <div class="payment-pill"><span class="p-icon">🔐</span> Skrill</div>
+      <div class="payment-pill"><span class="p-icon">🔐</span> Neteller</div>
+      <div class="payment-pill"><span class="p-icon">🏦</span> Bank Transfer</div>
+      <div class="payment-pill"><span class="p-icon">₿</span> Bitcoin</div>
+      <div class="payment-pill"><span class="p-icon">◆</span> Ethereum</div>
+      <div class="payment-pill"><span class="p-icon">💵</span> USDT</div>
+      <div class="payment-pill"><span class="p-icon">📱</span> Apple Pay</div>
+      <div class="payment-pill"><span class="p-icon">🅶</span> Google Pay</div>
+    </div>
+  </div>
+</section>
+
+<!-- VIP -->
+<section id="vip" class="vip-section">
+  <div class="vip-inner">
+    <div class="section-label reveal">Программа лояльности</div>
+    <h2 class="section-title reveal">VIP-клуб Jackpotix</h2>
+    <p class="section-sub reveal">Чем больше ты играешь — тем больше привилегий получаешь</p>
+    <div class="vip-grid">
+      <div class="vip-tier reveal">
+        <div class="vip-icon">🥉</div>
+        <div class="vip-name">Bronze</div>
+        <div class="vip-perk">Стартовые привилегии и еженедельные бонусы</div>
+        <div class="vip-cashback">5% кэшбэк</div>
+      </div>
+      <div class="vip-tier reveal" style="transition-delay:0.1s">
+        <div class="vip-icon">🥈</div>
+        <div class="vip-name">Silver</div>
+        <div class="vip-perk">Персональный менеджер, ускоренные выплаты</div>
+        <div class="vip-cashback">8% кэшбэк</div>
+      </div>
+      <div class="vip-tier highlight reveal" style="transition-delay:0.2s">
+        <div class="vip-icon">🥇</div>
+        <div class="vip-name">Gold</div>
+        <div class="vip-perk">Эксклюзивные турниры, подарки, лимиты без ограничений</div>
+        <div class="vip-cashback">12% кэшбэк</div>
+      </div>
+      <div class="vip-tier reveal" style="transition-delay:0.3s">
+        <div class="vip-icon">💎</div>
+        <div class="vip-name">Diamond</div>
+        <div class="vip-perk">Индивидуальные условия и приглашения на события</div>
+        <div class="vip-cashback">15% кэшбэк</div>
+      </div>
+      <div class="vip-tier reveal" style="transition-delay:0.4s">
+        <div class="vip-icon">👑</div>
+        <div class="vip-name">Crown</div>
+        <div class="vip-perk">Максимальные привилегии, личный VIP-хост</div>
+        <div class="vip-cashback">20% кэшбэк</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo">Jackpot<span>ix</span></span>
+      <p class="footer-desc">Jackpotix — лицензированное онлайн-казино с богатым выбором игр, щедрыми бонусами и надёжными выплатами. Ваша безопасность — наш приоритет.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Казино</h4>
+      <ul>
+        <li><a href="#">Слоты</a></li>
+        <li><a href="#">Живые игры</a></li>
+        <li><a href="#">Покер</a></li>
+        <li><a href="#">Турниры</a></li>
+        <li><a href="#">Джекпоты</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Игрокам</h4>
+      <ul>
+        <li><a href="#">Бонусы</a></li>
+        <li><a href="#">VIP-клуб</a></li>
+        <li><a href="#">Платежи</a></li>
+        <li><a href="#">Мобильная игра</a></li>
+        <li><a href="#">Партнёрам</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Поддержка</h4>
+      <ul>
+        <li><a href="#">Live-чат</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Ответственная игра</a></li>
+        <li><a href="#">Условия</a></li>
+        <li><a href="#">Конфиденциальность</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-legal">© 2025 Jackpotix. Все права защищены. Gambling Commission License #12345. Игра может вызвать зависимость. Играйте ответственно. Только для лиц старше 18 лет.</p>
+    <div class="footer-18">18+</div>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
